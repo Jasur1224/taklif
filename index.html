@@ -341,6 +341,12 @@
     <p class="muted">Uni faqat taklif egasi ocha oladi.</p>
   </div>
 
+  <!-- Taklif muddati tugaganda -->
+  <div id="expired" style="display:none">
+    <h1>Taklif muddati tugagan</h1>
+    <p class="muted">Bu taklif endi amal qilmaydi.</p>
+  </div>
+
   <!-- Kirish: kim ochganini so'rash -->
   <div class="gate" id="gate">
     <div id="gateAsk">
@@ -465,6 +471,9 @@
    SOZLAMALAR — faqat shu qismni o'zgartiring
    ============================================================ */
 const CONFIG = {
+  // true — sahifa "Taklif muddati tugagan" deb ko'rsatadi (kirganlar baribir botga yoziladi)
+  expired: true,
+
   herName: "Sarvara",                // Qizning ismi
   myName: "Jasur",                   // Sizning ismingiz
 
@@ -566,6 +575,11 @@ checkKey().catch(() => false).then(ok => {
   if (ok) {
     accessOk = true;
     pending.splice(0).forEach(sendTrack); // kutib turgan xabarlarni yuborish
+    if (CONFIG.expired) {
+      $('gate').style.display = 'none';
+      $('content').style.display = 'none';
+      $('expired').style.display = '';
+    }
   } else {
     pending.length = 0; // kalitsiz tashriflar haqida xabar yuborilmaydi
     $('gate').style.display = 'none';
@@ -617,9 +631,10 @@ function visitorDetails() {
 }
 const signs = botSigns();
 const botMark = (signs.length >= 2 || signs.includes('UA') || signs.includes('webdriver')) ? `\n🤖 Ehtimol avtomatik dastur (${signs.join(', ')})` : '';
-track(isNewDevice
+const expTag = CONFIG.expired ? '⌛ [MUDDATI TUGAGAN sahifa] ' : '';
+track(expTag + (isNewDevice
   ? `🆕 YANGI QURILMA ochdi: ${deviceLabel()}${botMark}\n${visitorDetails()}`
-  : `📖 Sahifa qayta ochildi (shu qurilmada ${visitCount}-marta) · ${deviceLabel()}${botMark}`);
+  : `📖 Sahifa qayta ochildi (shu qurilmada ${visitCount}-marta) · ${deviceLabel()}${botMark}`));
 
 /* ---------- "Siz Sarvaramisiz?" ---------- */
 function openContent() {
