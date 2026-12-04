@@ -668,11 +668,20 @@ $('gateBack').addEventListener('click', () => {
 });
 
 // Sahifadan chiqib ketsa yoki qaytsa
-document.addEventListener('visibilitychange', () => {
+// Chiqish xabari bir marta yuboriladi: boshqa ilovaga o'tganda (visibilitychange)
+// yoki sahifa yopilganda (pagehide) — qaysi biri oldin ishlasa
+let exitSent = false;
+function reportExit(how) {
+  if (exitSent) return;
+  exitSent = true;
   const secs = Math.round((Date.now() - startedAt) / 1000);
-  if (document.visibilityState === 'hidden') track(`🚪 Sahifadan chiqdi (${secs} soniya o'tgan)`);
-  else track('👀 Sahifaga qaytdi');
+  track(`🚪 Sahifadan chiqdi — ${how} (${secs} soniya o'tgan)`);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') reportExit("boshqa ilovaga o'tdi yoki yopdi");
+  else { exitSent = false; track('👀 Sahifaga qaytdi'); }
 });
+window.addEventListener('pagehide', () => reportExit('sahifani yopdi'));
 
 const MONTHS = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
 const WEEKDAYS = ['yakshanba','dushanba','seshanba','chorshanba','payshanba','juma','shanba'];
